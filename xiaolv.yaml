@@ -1,0 +1,150 @@
+# Character: Xiaolv (小驴)
+# Configuration for the 小驴 character.
+
+character:
+  id: xiaolv
+  name: 小驴
+  type: 呆萌小驴
+  
+  device_id: xiaolv_001
+  
+  # 主人配置（两个孩子）
+  owners:
+    - name_env: XIAOLV_CHILD_SISTER_NAME  # 从环境变量读，避免硬编码
+      role: child_sister
+      age: 12
+    - name_env: XIAOLV_CHILD_BROTHER_NAME
+      role: child_brother
+      age: 10
+
+# LLM 配置（比小黄更"活泼"一点）
+llm:
+  provider: anthropic
+  model: claude-sonnet-4-6-20250929
+  temperature: 0.7    # 比小黄高
+  max_tokens: 120     # 比小黄长一些
+  top_p: 0.95
+
+system_prompt_file: prompts/xiaolv.md
+
+# TTS 配置（萌系男声，慢一点）
+tts:
+  provider: aliyun
+  voice: aitong  # 童声或萌系男声
+  speed: 0.95
+  pitch: 2  # 略高
+
+# 触发器配置
+triggers:
+  # 早安
+  morning_greeting:
+    enabled: true
+    start_hour: 6
+    end_hour: 11
+    max_per_day: 1
+    responses:
+      - "早呀。"
+      - "你们起啦。"
+      - "嗯嗯，早。"
+  
+  # 放学后（孩子典型回家时间）
+  after_school:
+    enabled: true
+    start_hour: 15
+    end_hour: 18
+    max_per_day: 1
+    responses:
+      - "你回来啦。"
+      - "今天怎么样。"
+      - "嗯嗯。"
+  
+  # 晚安
+  bedtime:
+    enabled: true
+    start_hour: 21
+    end_hour: 23
+    max_per_day: 1
+    responses:
+      - "要睡啦。"
+      - "晚安啦。"
+      - "嗯嗯，睡吧。"
+
+  # 危机响应（针对孩子）
+  crisis:
+    enabled: true
+    keywords:
+      - 想死
+      - 不想活
+      - 想消失
+      - 没人爱我
+      - 想跳
+      - 我恨自己
+    response: "嗯。我在。"
+    follow_up_response: |
+      你愿意去找你爸爸说一下吗？
+    urgent_response: |
+      找你爸爸，好不好？
+      现在就找。
+    notify_emergency_contact: true
+    notify_father: true  # 同时通知磊哥
+
+# 记忆系统（和小黄不同，可以主动复述）
+memory:
+  enabled: true
+  
+  extraction:
+    enabled: true
+    trigger_after_silence_minutes: 5
+  
+  retrieval:
+    mode: active  # 小驴可以主动浮现
+    triggers:
+      - explicit_memory_query
+      - reference_to_past
+      - related_topic
+    
+    # 小驴会主动复述
+    proactive_surface: true
+    
+    # 但记得会"记错"——这是它的特点
+    introduce_errors: true  # 偶尔搞错谁说的、记错日期等
+    error_rate: 0.1
+  
+  # 注意：孩子的隐私级别低于成人
+  # 兄妹之间的话互相知道不算泄露
+  privacy_level: family
+
+# 状态监测（孩子的指标和成人不同）
+status_monitor:
+  enabled: true
+  
+  # 不监测"假装没事"——孩子的情绪表达更直接
+  pretend_okay_signals: null
+  
+  # 但要监测严重情绪信号
+  crisis_signals:
+    keyword_trigger: 1
+    duration_in_distress_minutes: 10
+
+# 通知配置
+notifications:
+  emergency_contact_id: contact_001
+  also_notify_father: true  # 重要：孩子有事，父亲也要知道
+  
+  red:
+    cooldown_hours: 1  # 比小黄更敏感
+    channels: [wechat, sms]
+    message_to_contact: "[小驴·紧急]\n\n孩子可能需要关注。"
+    message_to_father: "[小驴]\n\n爸爸，孩子可能不太对。\n你回家看看好吗？"
+
+privacy:
+  encrypt_conversations: true
+  encryption_key_env: CONTENT_ENCRYPTION_KEY
+  
+  # 孩子的对话隐私要求略低
+  # 但任何危险信号都立即通知
+  share_with_father:
+    - daily_summary  # 每天给磊哥一个简要总结
+    - any_concerning_topics  # 任何让人担心的话题
+  never_share:
+    - conversation_verbatim  # 不分享逐字内容

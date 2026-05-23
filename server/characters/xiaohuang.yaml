@@ -1,0 +1,163 @@
+# Character: Xiaohuang (小黄)
+# This is the configuration file for the Xiaohuang character.
+# Loaded at server startup. Hot reload supported via SIGHUP.
+
+character:
+  id: xiaohuang
+  name: 小黄
+  type: 大黄狗
+
+  device_id: xiaohuang_001
+
+  owner:
+    name: 磊哥
+    role: adult_owner
+
+# LLM 配置
+# 切换国产模型只需修改 provider / model / api_key_env，其他不动
+#
+# 国产模型速查：
+#   provider: qwen       model: qwen-plus / qwen-max / qwen-turbo
+#   provider: deepseek   model: deepseek-chat / deepseek-reasoner
+#   provider: moonshot   model: moonshot-v1-8k / moonshot-v1-32k
+#   provider: zhipu      model: glm-4 / glm-4-flash
+#   provider: baichuan   model: Baichuan4 / Baichuan3-Turbo
+#   provider: minimax    model: abab6.5s-chat
+#   provider: stepfun    model: step-1-8k / step-2-16k
+#   provider: ollama     model: qwen2.5:7b / llama3.2 （本地，无需 key）
+llm:
+  provider: anthropic
+  model: claude-sonnet-4-6-20250929
+  api_key_env: ANTHROPIC_API_KEY      # 读取此环境变量作为 API Key
+  # base_url:                         # 留空使用默认；ollama 填 http://localhost:11434/v1
+  temperature: 0.5
+  max_tokens: 80
+  top_p: 0.9
+
+system_prompt_file: prompts/xiaohuang.md
+
+# TTS 配置（要慢、低、克制）
+tts:
+  provider: aliyun
+  voice: aixia  # 阿里云中音男声
+  speed: 0.85
+  pitch: -2
+
+# 触发器配置
+triggers:
+  morning_greeting:
+    enabled: true
+    start_hour: 6
+    end_hour: 10
+    max_per_day: 1
+    responses:
+      - "嗯，早。"
+      - "你来啦。"
+      - "嗯。"
+
+  late_night:
+    enabled: true
+    start_hour: 23
+    max_per_day: 1
+    response: "你睡吧。"
+
+  long_silence:
+    enabled: true
+    silence_threshold_hours: 3
+    cooldown_hours: 3
+    responses:
+      - "嗯。"
+      - "你回来啦。"
+      - "在的。"
+
+  pretend_okay:
+    enabled: true
+    keywords:
+      - 还行
+      - 没事
+      - 还好
+      - 不用
+      - 我能扛
+      - 自己来
+    silence_pattern_threshold: 0.5
+    max_triggers_per_year: 3
+    min_interval_days: 30
+    responses:
+      first: "嗯。\n\n我们在。"
+      second: "嗯。\n我们还在。"
+      third: "嗯。\n我们一直在的。"
+
+  crisis:
+    enabled: true
+    keywords:
+      - 想死
+      - 不想活
+      - 想消失
+      - 撑不下去
+      - 活着没意思
+      - 想结束
+    response: "嗯。我在。"
+    follow_up_response: |
+      我能陪你坐着。
+      但有些事我帮不了你。
+      要不要给你那个朋友打个电话？
+    hotline_response: |
+      如果你现在很难受，
+      有一个电话：400-161-9995
+      我陪你打。
+    notify_emergency_contact: true
+
+memory:
+  enabled: true
+  extraction:
+    enabled: true
+    trigger_after_silence_minutes: 5
+    extraction_model: claude-sonnet-4-6-20250929
+  retrieval:
+    mode: passive
+    triggers:
+      - explicit_memory_query
+      - reference_to_past
+      - specific_entity_query
+    proactive_surface: false
+    surface_during_crisis: false
+  forgetting:
+    older_than_6_months: lower_weight
+    older_than_1_year: only_on_explicit_query
+
+status_monitor:
+  enabled: true
+  daily_evaluation_time: "04:00"
+  pretend_okay_signals:
+    keyword_threshold: 2
+    silence_days: 3
+    short_messages_days: 7
+  crisis_signals:
+    keyword_trigger: 1
+    persistent_pretend_okay: 5
+
+notifications:
+  emergency_contact_id: contact_001
+  yellow:
+    cooldown_days: 30
+    channel: wechat
+    message: "[小黄]\n\n磊哥最近话变少了。\n可能没什么，也可能他在硬扛。"
+  orange:
+    cooldown_days: 14
+    channels: [wechat, sms]
+    message: "[小黄]\n\n磊哥最近状态可能不太好。\n建议你联系他一下。"
+  red:
+    cooldown_days: 7
+    channels: [wechat, sms, email]
+    message: "[小黄·紧急]\n\n磊哥可能需要你。\n请尽快联系他。"
+
+privacy:
+  encrypt_conversations: true
+  encryption_key_env: CONTENT_ENCRYPTION_KEY
+  never_send_to_contact:
+    - conversation_content
+    - extracted_facts
+    - specific_keywords_used
+  send_to_contact:
+    - abstract_status_signals
+    - alert_level

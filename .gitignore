@@ -1,0 +1,39 @@
+# Environment & secrets — NEVER commit
+.env
+*.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Archives
+*.tar.gz
+*.zip
+
+# Database & vector store
+*.db
+*.sqlite3
+chroma_db/
+chroma/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Logs
+*.log
+logs/

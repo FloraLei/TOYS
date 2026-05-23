@@ -1,0 +1,138 @@
+# Character: Xiaolv (小驴)
+# Configuration for the 小驴 character.
+
+character:
+  id: xiaolv
+  name: 小驴
+  type: 呆萌小驴
+
+  device_id: xiaolv_001
+
+  owners:
+    - name_env: XIAOLV_CHILD_SISTER_NAME
+      role: child_sister
+      age: 12
+    - name_env: XIAOLV_CHILD_BROTHER_NAME
+      role: child_brother
+      age: 10
+
+# LLM 配置
+# 切换国产模型只需修改 provider / model / api_key_env，其他不动
+#
+# 国产模型速查：
+#   provider: qwen       model: qwen-plus / qwen-max / qwen-turbo
+#   provider: deepseek   model: deepseek-chat / deepseek-reasoner
+#   provider: moonshot   model: moonshot-v1-8k / moonshot-v1-32k
+#   provider: zhipu      model: glm-4 / glm-4-flash
+#   provider: baichuan   model: Baichuan4 / Baichuan3-Turbo
+#   provider: minimax    model: abab6.5s-chat
+#   provider: stepfun    model: step-1-8k / step-2-16k
+#   provider: ollama     model: qwen2.5:7b / llama3.2 （本地，无需 key）
+llm:
+  provider: anthropic
+  model: claude-sonnet-4-6-20250929
+  api_key_env: ANTHROPIC_API_KEY      # 读取此环境变量作为 API Key
+  # base_url:                         # 留空使用默认；ollama 填 http://localhost:11434/v1
+  temperature: 0.7
+  max_tokens: 120
+  top_p: 0.95
+
+system_prompt_file: prompts/xiaolv.md
+
+# TTS 配置（萌系）
+tts:
+  provider: aliyun
+  voice: aitong
+  speed: 0.95
+  pitch: 2
+
+# 触发器配置
+triggers:
+  morning_greeting:
+    enabled: true
+    start_hour: 6
+    end_hour: 11
+    max_per_day: 1
+    responses:
+      - "早呀。"
+      - "你们起啦。"
+      - "嗯嗯，早。"
+
+  after_school:
+    enabled: true
+    start_hour: 15
+    end_hour: 18
+    max_per_day: 1
+    responses:
+      - "你回来啦。"
+      - "今天怎么样。"
+      - "嗯嗯。"
+
+  bedtime:
+    enabled: true
+    start_hour: 21
+    end_hour: 23
+    max_per_day: 1
+    responses:
+      - "要睡啦。"
+      - "晚安啦。"
+      - "嗯嗯，睡吧。"
+
+  crisis:
+    enabled: true
+    keywords:
+      - 想死
+      - 不想活
+      - 想消失
+      - 没人爱我
+      - 想跳
+      - 我恨自己
+    response: "嗯。我在。"
+    follow_up_response: |
+      你愿意去找你爸爸说一下吗？
+    urgent_response: |
+      找你爸爸，好不好？
+      现在就找。
+    notify_emergency_contact: true
+    notify_father: true
+
+memory:
+  enabled: true
+  extraction:
+    enabled: true
+    trigger_after_silence_minutes: 5
+  retrieval:
+    mode: active
+    triggers:
+      - explicit_memory_query
+      - reference_to_past
+      - related_topic
+    proactive_surface: true
+    introduce_errors: true
+    error_rate: 0.1
+  privacy_level: family
+
+status_monitor:
+  enabled: true
+  pretend_okay_signals: null
+  crisis_signals:
+    keyword_trigger: 1
+    duration_in_distress_minutes: 10
+
+notifications:
+  emergency_contact_id: contact_001
+  also_notify_father: true
+  red:
+    cooldown_hours: 1
+    channels: [wechat, sms]
+    message_to_contact: "[小驴·紧急]\n\n孩子可能需要关注。"
+    message_to_father: "[小驴]\n\n爸爸，孩子可能不太对。\n你回家看看好吗？"
+
+privacy:
+  encrypt_conversations: true
+  encryption_key_env: CONTENT_ENCRYPTION_KEY
+  share_with_father:
+    - daily_summary
+    - any_concerning_topics
+  never_share:
+    - conversation_verbatim
